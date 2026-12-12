@@ -1,12 +1,16 @@
 
 <?php
 
-$host = '127.0.0.1';
-$dbname = 'fraudshield';
-$username = 'root';
-$password = '';
+// Railway environment variables take priority.
+// Local XAMPP values are used as fallback.
 
-$dsn = "mysql:host={$host};dbname={$dbname};charset=utf8mb4";
+$host = getenv('DB_HOST') ?: getenv('MYSQLHOST') ?: '127.0.0.1';
+$port = getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: '3306';
+$dbname = getenv('DB_NAME') ?: getenv('MYSQLDATABASE') ?: 'fraudshield';
+$username = getenv('DB_USER') ?: getenv('MYSQLUSER') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: getenv('MYSQLPASSWORD') ?: '';
+
+$dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
 
 $options = [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -18,6 +22,7 @@ try {
     $pdo = new PDO($dsn, $username, $password, $options);
 } catch (PDOException $e) {
     error_log('Database connection failed: ' . $e->getMessage());
+
     http_response_code(500);
     exit('Database connection failed. Check server configuration.');
 }
