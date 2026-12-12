@@ -1,4 +1,3 @@
-
 FROM php:8.2-apache
 
 RUN docker-php-ext-install pdo_mysql mysqli
@@ -14,4 +13,4 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/s/AllowOverride None/Allow
 
 RUN chown -R www-data:www-data /var/www/html
 
-CMD ["bash", "-c", "PORT=${PORT:-8080}; sed -i \"s/Listen 80/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i \"s/:80>/:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; apache2-foreground"]
+CMD ["bash", "-c", "PORT=${PORT:-8080}; sed -i -E \"s/Listen [0-9]+/Listen ${PORT}/\" /etc/apache2/ports.conf; sed -i -E \"s/:[0-9]+>/:${PORT}>/\" /etc/apache2/sites-available/000-default.conf; php /var/www/html/database/init.php || true; apache2-foreground"]
